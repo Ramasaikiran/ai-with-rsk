@@ -1,0 +1,1 @@
+{"name":"shiplab-tests","private":true,"type":"module","scripts":{"test":"node --test"},"devDependencies":{"jsdom":"*","@electric-sql/pglite":"*"}}
