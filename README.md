@@ -1,5 +1,7 @@
 # ShipLab setup
-1. Supabase: run supabase.sql. Auth > Providers > enable Google. Add your site URL to redirect URLs.
+1. Supabase: run supabase.sql. Then in Auth > URL Configuration set Site URL to your live domain and add https://YOURDOMAIN/** to Redirect URLs.
+   In Auth > Email Templates > Confirm signup, set the link to:
+   `<a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=email">Confirm your email</a>`
 2. Dodo Payments: create a one-time payment product at 149 (INR if your account supports it, otherwise set the price in the dashboard). Copy the product id.
 3. Dodo webhook: add https://YOURDOMAIN/api/dodo-webhook and subscribe to the payment.succeeded event. Copy the signing secret.
 4. Fill the two values at the top of integrations.js.
