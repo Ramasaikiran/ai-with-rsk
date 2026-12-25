@@ -1,5 +1,5 @@
 // Fill these three values. The anon key and keys are safe in the browser.
-const SUPABASE_URL='https://YOUR-PROJECT.supabase.co',SUPABASE_ANON='YOUR_ANON_KEY';
+const SUPABASE_URL='https://azzfxkakjnegfsvclslc.supabase.co',SUPABASE_ANON='sb_publishable_w6mMQ89P3GwAJV73XTd-Fg_OCUosCOh';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
 let uid=null;
 async function getProfile(u){const{data}=await sb.from('profiles').select('full_name,role,access_until').eq('id',u.id).single();return data}
