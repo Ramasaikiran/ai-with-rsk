@@ -1,5 +1,7 @@
 // Fill these three values. The anon key and keys are safe in the browser.
 const SUPABASE_URL='https://azzfxkakjnegfsvclslc.supabase.co',SUPABASE_ANON='sb_publishable_w6mMQ89P3GwAJV73XTd-Fg_OCUosCOh';
+const hp=new URLSearchParams(location.hash.slice(1)),qp=new URLSearchParams(location.search);
+const fromEmail=hp.has('access_token'),linkError=hp.get('error_description')||qp.get('error_description'),tokenHash=qp.get('token_hash');
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
 let uid=null;
 async function getProfile(u){const{data}=await sb.from('profiles').select('full_name,role,access_until').eq('id',u.id).single();return data}
@@ -11,6 +13,7 @@ async function loadData(){
   S.sessions=(ss||[]).filter(x=>new Date(x.ends_at)>now).map(fmt);
   S.conducted=(ss||[]).filter(x=>new Date(x.ends_at)<=now).length;
   S.attended=(at||[]).map(a=>a.session_id);
+  const m=new Date().toISOString().slice(0,7);S.used=(ss||[]).filter(x=>x.starts_at.startsWith(m)&&S.attended.includes(x.id)).length;
   const{data:pf}=await sb.from('member_prefs').select('*').eq('user_id',uid).maybeSingle();
   S.prefs=pf?{role:pf.role,level:pf.level,problem:pf.problem,slots:pf.slots}:{};
   const{data:t}=await sb.rpc('my_team');
@@ -27,18 +30,26 @@ async function loadSession(s){if(!s)return;uid=s.user.id;const p=await getProfil
   S.user=esc(p?.full_name||s.user.email.split('@')[0]);S.paid=!!p?.access_until&&new Date(p.access_until)>new Date();S.until=p?.access_until?fmtD(p.access_until):'';S.admin=p?.role==='admin';
   await loadData();draw();
   try{if(sessionStorage.getItem('sl_intent')&&!S.paid){sessionStorage.removeItem('sl_intent');pay('resume')}}catch(e){}}
-sb.auth.getSession().then(({data})=>loadSession(data.session));
+sb.auth.getSession().then(async({data})=>{await loadSession(data.session);if(fromEmail&&data.session)go('dashboard')});
+// Expired or already used link: say so and show how to get a new one.
+if(linkError){history.replaceState(null,'',location.pathname+'#login');S.mode='register';draw();$('#err').textContent='That link expired or was already used. Try logging in. If that fails, create the account again for a new link.'}
+// Token is spent only on click, so email scanners cannot use it up.
+if(tokenHash){const type=qp.get('type')||'email';
+  $('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="Confirm email"><div class="card"><h3>Confirm your email</h3><p class="mut">One click to finish signing up.</p><button class="btn" id="cf" style="width:100%">Confirm my email</button></div></div>';
+  $('#cf').onclick=async()=>{$('#cf').disabled=true;const{data,error}=await sb.auth.verifyOtp({token_hash:tokenHash,type});
+    $('#modal').innerHTML='';history.replaceState(null,'',location.pathname);
+    if(error){go('login');toast('Link expired. Sign up again for a new one.');return}
+    await loadSession(data.session);go('dashboard')}}
 // Dodo sends the member back to SITE_URL with ?status=... after checkout. The webhook activates access, so poll briefly.
 if(/status=(succeeded|active)/.test(location.search)){history.replaceState(null,'',location.pathname+'#dashboard');toast('Payment received. Activating your access…');let n=0;const iv=setInterval(async()=>{const{data}=await sb.auth.getSession();await loadSession(data.session);if(S.paid){track('paid');clearInterval(iv)}else if(++n>8)clearInterval(iv)},2500)}
 else if(/status=failed/.test(location.search)){history.replaceState(null,'',location.pathname);toast('Payment did not go through. Try again.')}
 window.SL={
  async email(mode,email,password,name){
-  const r=mode==='register'?await sb.auth.signUp({email,password,options:{data:{full_name:name}}}):await sb.auth.signInWithPassword({email,password});
+  const r=mode==='register'?await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+'/'}}):await sb.auth.signInWithPassword({email,password});
   if(r.error)throw r.error.message;
   if(!r.data.session)throw 'Check your email to confirm your account, then log in.';
   await loadSession(r.data.session);
   return{name:S.user,admin:S.admin}},
- google(){sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/#dashboard'}})},
  async join(id){
   const{data,error}=await sb.rpc('join_session',{sid:id});
   if(error){toast(error.message.includes('Link')?'Link opens 24 hours before the session':'Could not join. Check your subscription.');return}
