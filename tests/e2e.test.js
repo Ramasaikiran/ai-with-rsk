@@ -37,13 +37,11 @@ test('logged-out Join goes to login, then resumes to checkout; full pay flow',as
   assert.match(text(d),/No autopay/);
   clickText(d,'Pay ₹149');await wait(50);
   assert.match(text(d),/Access until/);assert.ok(!btn(d,'Cancel membership'));
-  clickText(d,'Recordings');assert.match(text(d),/Supabase auth and database/);
 });
-test('gating: unpaid member cannot join, see recordings, or see teams',async()=>{
+test('gating: unpaid member cannot join or see teams',async()=>{
   const d=loadPage({stored:'A'});
   ev(d,`signin('Guest')`);await wait(20);
   assert.ok(btn(d,'Subscribe'));
-  clickText(d,'Recordings');assert.match(text(d),/Recordings are for members/);
   clickText(d,'Team');assert.match(text(d),/Teams form for members/);
   assert.doesNotMatch(text(d),/meet\.google|zoom\.us/);
 });

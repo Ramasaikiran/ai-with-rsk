@@ -1,15 +1,15 @@
 # ShipLab
 
-> ShipLab is a ₹149/month membership of live AI sessions for students and professionals. Members learn to ship full-stack apps with AI tools, Supabase and n8n, then build an MVP in a team of three.
+> ShipLab is a ₹149/month membership of live AI sessions for students and professionals. Members learn to ship full-stack apps with AI tools and n8n, then build an MVP in a team of three.
 
 ## Key facts
 - Price: ₹149 for 30 days of access. No autopay. Members renew manually. Payments via Dodo Payments.
-- Format: three live sessions every week. All sessions are recorded for active members.
+- Format: three live sessions every week.
 - Team sprint: in the last two sessions of each month, three members from the cohort are matched. They pick a real problem and build an MVP.
-- Topics: shipping apps with AI, full-stack development, Supabase, n8n automation, finding startup problems, finding co-founders.
+- Topics: shipping apps with AI, full-stack development, n8n automation, finding startup problems, finding co-founders.
 - Audience: students, job seekers, and working professionals. No coding background required.
 
 ## Pages
 - [Home](https://YOURDOMAIN/): overview, curriculum, pricing, FAQ
 - [Pricing](https://YOURDOMAIN/#pricing): the single ₹149/month plan
-- [FAQ](https://YOURDOMAIN/#faq): common questions on prerequisites, recordings, teams, cancellation
+- [FAQ](https://YOURDOMAIN/#faq): common questions on prerequisites, teams, cancellation
