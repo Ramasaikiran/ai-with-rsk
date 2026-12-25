@@ -42,7 +42,7 @@ test('gating: unpaid member cannot join or see teams',async()=>{
   const d=loadPage({stored:'A'});
   ev(d,`signin('Guest')`);await wait(20);
   assert.ok(btn(d,'Subscribe'));
-  clickText(d,'Team');assert.match(text(d),/Teams form for members/);
+  clickText(d,'Circle');assert.match(text(d),/Circles form for builders/);
   assert.doesNotMatch(text(d),/meet\.google|zoom\.us/);
 });
 test('paid: link opens only inside 24h, join logs attendance',async()=>{
@@ -66,12 +66,12 @@ test('problem board: votes toggle and HTML is not executed',async()=>{
 });
 test('team flow: member profile, admin matching, publish, member sees team',async()=>{
   const d=loadPage({stored:'A'});ev(d,`signin('Pay User');paid()`);await wait(20);
-  clickText(d,'Team');clickText(d,'Save profile');
+  clickText(d,'Circle');clickText(d,'Save profile');
   ev(d,`go('admin')`);await wait(30);
   clickText(d,'Run matching');
   assert.match(text(d),/Team 3/);assert.match(text(d),/Match \d+\/100/);
   clickText(d,'Publish teams');
-  ev(d,`go('dashboard')`);await wait(30);clickText(d,'Team');
+  ev(d,`go('dashboard')`);await wait(30);clickText(d,'Circle');
   assert.match(text(d),/You/);
 });
 test('admin: hidden for non-admins',async()=>{
