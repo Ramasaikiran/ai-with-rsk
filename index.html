@@ -121,10 +121,10 @@ function down(){toast('Could not connect. Refresh and try again.')}
 function go(r){location.hash=r}
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function scrollTo2(id){if(location.hash.slice(1)&&location.hash.slice(1)!=='home'){go('home')}setTimeout(()=>{const e=document.getElementById(id);e&&e.scrollIntoView()},60)}
-function nav(){const h=location.hash.slice(1)||'home';let x='';
-if(h==='home'||!S.user){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`}
-if(S.user){x+=`<button class="lnk" onclick="go('dashboard')">Dashboard</button>${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`}
-else x+=`<button class="lnk" onclick="go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`;
+function nav(){const h=location.hash.slice(1)||'home',inApp=S.user&&(h==='dashboard'||h==='admin');let x='';
+if(!inApp){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`;
+x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
+else x=`<button class="lnk" onclick="go('dashboard')">Dashboard</button>${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`;
 $('#nav').innerHTML=x}
 function home(){return `
 <div class="hero"><div class="wrap grid"><div>
