@@ -96,3 +96,9 @@ test('signup: password rule, no navbar, direct admin link, paid CTAs',async()=>{
   ev(d,`signin('Boss')`);await wait(30);assert.equal(d.window.location.hash,'#admin');assert.ok(!doc(d).querySelector('header').hidden);
   ev(d,`S.paid=true;go('home')`);await wait(30);assert.ok(btn(d,'Open dashboard'));assert.ok(!btn(d,'Join for ₹149'));
 });
+test('admin login offers no signup; normal login does',async()=>{
+  const d=loadPage({stored:'A'});ev(d,`go('admin')`);await wait(60);
+  assert.match(text(d),/Admin log in/);assert.ok(!btn(d,'Create account'));
+  clickText(d,'Back to ShipLab');await wait(30);clickText(d,'Log in');await wait(30);
+  assert.ok(btn(d,'Create account'));assert.doesNotMatch(text(d),/Admin log in/);
+});

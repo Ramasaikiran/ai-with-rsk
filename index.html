@@ -124,7 +124,7 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.se
 function scrollTo2(id){if(location.hash.slice(1)&&location.hash.slice(1)!=='home'){go('home')}setTimeout(()=>{const e=document.getElementById(id);e&&e.scrollIntoView()},60)}
 function nav(){const h=location.hash.slice(1)||'home',inApp=S.user&&(h==='dashboard'||h==='admin');let x='';$('header').hidden=h==='login'||h==='register';
 if(!inApp){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`;
-x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="S.intent=0;go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
+x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="S.intent=0;S.next=null;go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
 else x=`<button class="lnk" onclick="go('dashboard')">Dashboard</button>${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`;
 $('#nav').innerHTML=x}
 function home(){return `
@@ -172,10 +172,10 @@ function pickVariant(stored,r,forced){return forced==='A'||forced==='B'?forced:s
 (function(){let st=null,f=(location.search.match(/[?&]ab=([AB])\b/)||[])[1];try{st=localStorage.getItem('sl_ab')}catch(e){}
 S.ab=pickVariant(st,Math.random(),f);try{localStorage.setItem('sl_ab',S.ab)}catch(e){}track('exp_view')})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function login(){const r=S.mode==='register',buy=r&&S.intent;return `<div class="pg wrap auth">
-<p style="grid-column:1/-1;margin:0"><button class="lnk" style="padding:0" onclick="go('home')">← Back to ShipLab</button></p>
+function login(){const r=S.mode==='register',buy=r&&S.intent,adm=!r&&S.next==='admin';return `<div class="pg wrap auth">
+<p style="grid-column:1/-1;margin:0"><button class="lnk" style="padding:0" onclick="S.next=null;go('home')">← Back to ShipLab</button></p>
 ${r?`<div><h2>Build your first AI app in 30 days</h2><ul class="ticks"><li>8 live sessions a month</li><li>A team of three and one shipped MVP</li><li>₹149 for 30 days. No autopay</li></ul></div>`:''}
-<div class="card">${buy?'<p class="mut">Step 1 of 2: your account. Step 2: pay ₹149.</p>':''}<h3 style="margin-bottom:14px">${r?'Create your account':'Log in'}</h3>
+<div class="card">${buy?'<p class="mut">Step 1 of 2: your account. Step 2: pay ₹149.</p>':''}<h3 style="margin-bottom:14px">${r?'Create your account':adm?'Admin log in':'Log in'}</h3>
 <div onkeydown="if(event.key==='Enter'&&event.target.tagName==='INPUT')submitAuth()">
 ${r?`<label for="nm">Display name (what should we call you?)</label><input id="nm" autocomplete="nickname" maxlength="40">`:''}
 <label for="em">Email</label><input id="em" type="email" autocomplete="email">
@@ -184,7 +184,7 @@ ${r?`<label for="nm">Display name (what should we call you?)</label><input id="n
 <p id="err" role="alert" style="color:#C62828;margin:0 0 12px"></p>
 ${r?'':'<p style="margin:-6px 0 12px"><button class="lnk" style="text-decoration:underline;padding:0" onclick="forgot()">Forgot password?</button></p>'}
 <button id="go" class="btn" style="width:100%" onclick="submitAuth()">${buy?'Continue to payment':r?'Create account':'Log in'}</button>
-<p class="mut" style="margin:14px 0 0">${r?'Have an account?':'New here?'} <button class="lnk" style="text-decoration:underline" onclick="go('${r?'login':'register'}')">${r?'Log in':'Create account'}</button></p></div></div>`}
+${adm?'':`<p class="mut" style="margin:14px 0 0">${r?'Have an account?':'New here?'} <button class="lnk" style="text-decoration:underline" onclick="go('${r?'login':'register'}')">${r?'Log in':'Create account'}</button></p>`}</div></div>`}
 const strong=p=>p.length>=8&&/[A-Z]/.test(p)&&/[^A-Za-z0-9\s]/.test(p),PWMSG='Use 8+ characters with a capital letter and a special character.';
 function forgot(){const e=$('#em').value.trim(),er=$('#err');
 if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter your email, then tap Forgot password.';return}
@@ -267,7 +267,7 @@ return `<div class="pg wrap"><h2>Admin panel</h2><div class="g2"><div class="car
 
 <div class="card" style="margin-top:18px"><h3>Form teams</h3><p class="mut">Match three members with different skills for this month’s sprint.</p>${teamUI()}</div></div>`}
 function track(n){try{(window.dataLayer=window.dataLayer||[]).push({event:n,variant:S.ab});window.plausible&&plausible(n,{props:{variant:S.ab}})}catch(e){}}
-function pay(src){track('cta_'+(src||'other'));if(!S.user){S.intent=1;try{localStorage.setItem('sl_intent',Date.now())}catch(e){}go('register');draw();return}
+function pay(src){track('cta_'+(src||'other'));if(!S.user){S.intent=1;S.next=null;try{localStorage.setItem('sl_intent',Date.now())}catch(e){}go('register');draw();return}
 if(window.SL){SL.pay();return}
 if(!DEMO){down();return}
 $('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="card"><h3>ShipLab membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p class="mut">One payment for 30 days. No autopay. Demo checkout: connect Dodo Payments keys to take real payments.</p><button class="btn" style="width:100%" onclick="paid()">Pay ₹149</button><button class="btn ghost" style="width:100%;margin-top:8px;color:var(--ink)" onclick="$('#modal').innerHTML=''">Close</button></div></div>`}
