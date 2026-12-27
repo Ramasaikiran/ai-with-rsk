@@ -12,9 +12,10 @@ const sess=async(id,startH,endH,url)=>{await root();
 before(async()=>{
   await db.exec(`create schema auth;create table auth.users(id uuid primary key default gen_random_uuid(),email text,raw_user_meta_data jsonb default '{}'::jsonb);
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
-   create role authenticated nologin;`);
+   create role authenticated nologin;create role anon nologin;create role service_role nologin;`);
   await db.exec(fs.readFileSync(new URL('../supabase.sql',import.meta.url),'utf8'));
   await db.exec(`grant usage on schema public to authenticated;grant select,insert,update,delete on all tables in schema public to authenticated;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`);
+  const v2=fs.readFileSync(new URL('../supabase-v2.sql',import.meta.url),'utf8');await db.exec(v2);await db.exec(v2);
   for(const [k,id] of Object.entries(U))await db.query(`insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)`,[id,k+'@x.co',JSON.stringify(k==='m'?{full_name:'Mia'}:{})]);
   await db.query(`update profiles set access_until=now()+interval '10 days' where id in ($1,$2)`,[U.m,U.m2]);
   await db.query(`update profiles set access_until=now()-interval '1 day' where id=$1`,[U.exp]);
@@ -75,4 +76,20 @@ test('payments table: unique payment id, own-row reads',async()=>{
   await fails(db.query(`insert into payments values('pay_1',$1,14900)`,[U.m]),/duplicate key/);
   await as(U.m);assert.equal((await db.query(`select count(*)::int c from payments`)).rows[0].c,1);
   await as(U.m2);assert.equal((await db.query(`select count(*)::int c from payments`)).rows[0].c,0);
+});
+test('v2: payments are atomic, server-only and idempotent',async()=>{
+  await as(U.x);await fails(db.query(`select apply_payment('h',$1,1)`,[U.x]),/permission denied/);
+  await root();assert.equal((await db.query(`select apply_payment('v2p',$1,14900) r`,[U.x])).rows[0].r,true);
+  assert.equal((await db.query(`select apply_payment('v2p',$1,14900) r`,[U.x])).rows[0].r,false);
+  assert.ok((await db.query(`select access_until between now()+interval '29 days' and now()+interval '31 days' ok from profiles where id=$1`,[U.x])).rows[0].ok);
+});
+test('v2: board, votes, posting, prefs and sessions are guarded',async()=>{
+  await as(U.exp);await fails(db.query(`insert into problems(title) values('Expired member posting')`),/row-level security/);
+  await as(U.m);await db.query(`insert into problems(title) values('Late client payments hurt')`);
+  const id=(await db.query(`select id from board()`)).rows[0].id;
+  await db.query(`insert into problem_votes(problem_id) values($1)`,[id]);
+  const b=(await db.query(`select * from board()`)).rows[0];assert.deepEqual([b.author,b.votes,b.mine],['Mia',1,true]);
+  await fails(db.query(`update member_prefs set role='<img src=x>' where user_id=$1`,[U.m]),/prefs_values/);
+  await fails(db.query(`select add_session('x',now(),60,'https://a.b')`),/Admins only/);
+  await as(U.adm);await db.query(`select add_session('New',now(),60,'https://meet.test/z')`);
 });

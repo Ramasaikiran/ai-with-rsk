@@ -15,16 +15,9 @@ export default async function handler(req,res){
     if(d.metadata?.user_id){const{data}=await sb.from('profiles').select('id').eq('id',d.metadata.user_id).maybeSingle();uid=data?.id}
     if(!uid&&d.customer?.email){const{data}=await sb.from('profiles').select('id').eq('email',d.customer.email).maybeSingle();uid=data?.id}
     if(!uid){console.error('Unmatched Dodo payment, needs manual review:',d.payment_id);return res.json({ok:true,unmatched:true})}
-    if(uid){
-      // The payment_id primary key makes webhook retries safe: a repeat insert fails and we skip.
-      const{error}=await sb.from('payments').insert({payment_id:d.payment_id,user_id:uid,amount:d.total_amount});
-      if(!error){
-        const{data:p}=await sb.from('profiles').select('access_until').eq('id',uid).single();
-        const base=p?.access_until&&new Date(p.access_until)>new Date()?new Date(p.access_until):new Date();
-        base.setDate(base.getDate()+30);
-        await sb.from('profiles').update({access_until:base.toISOString()}).eq('id',uid);
-      }
-    }
+    // One database transaction, safe to retry. A 500 makes Dodo deliver again.
+    const{error}=await sb.rpc('apply_payment',{pid:d.payment_id,uid,amt:d.total_amount});
+    if(error)return res.status(500).end();
   }
   res.json({ok:true});
 }
