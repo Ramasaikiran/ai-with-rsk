@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ShipLab: Live AI sessions to ship apps | ₹149 for 30 days</title>
-<link rel="canonical" href="https://YOURDOMAIN/">
+<link rel="canonical" href="https://ai-with-rsk.vercel.app/">
 <meta name="claude:search" content="ShipLab is a membership website for live AI build sessions for students, working professionals, and founders. It has a landing page, pricing at ₹149 a month, login, a member dashboard with sessions, a problem board and MVP build-circle sprints, plus an admin panel. Blueprint blue look. Similar to a cohort-based bootcamp.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Live AI build sessions for students, professionals and founders. Ship real projects, speed up your work, or validate your idea. ₹149 for 30 days, no autopay.">
@@ -122,7 +122,7 @@ function down(){toast('Could not connect. Refresh and try again.')}
 function go(r){location.hash=r}
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function scrollTo2(id){if(location.hash.slice(1)&&location.hash.slice(1)!=='home'){go('home')}setTimeout(()=>{const e=document.getElementById(id);e&&e.scrollIntoView()},60)}
-function nav(){const h=location.hash.slice(1)||'home',inApp=S.user&&(h==='dashboard'||h==='admin');let x='';
+function nav(){const h=location.hash.slice(1)||'home',inApp=S.user&&(h==='dashboard'||h==='admin');let x='';$('header').hidden=h==='login'||h==='register';
 if(!inApp){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`;
 x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="S.intent=0;go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
 else x=`<button class="lnk" onclick="go('dashboard')">Dashboard</button>${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`;
@@ -130,7 +130,7 @@ $('#nav').innerHTML=x}
 function home(){return `
 <div class="hero"><div class="wrap grid"><div>
 <h1>${AB.headline[S.ab]}</h1>
-<p class="lead">Live sessions for builders and working professionals. Then join a circle of three and ship an MVP.</p>
+<p class="lead">8 live sessions in 30 days. Build with AI, team up with two others and ship an MVP. No coding background needed.</p>
 <div class="row"><button class="btn gold" onclick="pay('hero')">Join for ₹149</button><button class="btn ghost" onclick="scrollTo2('how')">See how it works</button></div>
 <p class="micro">30 days of access. No autopay. Secure checkout.</p>
 <ul class="trust"><li>2 live sessions a week</li><li>A team MVP every month</li></ul></div>
@@ -139,10 +139,7 @@ function home(){return `
 <div><span>An n8n automation, running</span></div>
 <div><span>Co-founder candidates</span></div>
 <div><span>A team MVP, demoed</span></div></aside></div></div>
-<section id="fit" style="padding-bottom:0"><div class="wrap"><h2>Is ShipLab for you?</h2><div class="fit">
-<div class="card"><h3>A good fit if you</h3><ul><li>Want to build and ship, not only watch videos</li><li>Have an idea, or want to find one worth building</li><li>Can join live sessions twice a week</li></ul></div>
-<div class="card"><h3>Not a fit if you</h3><ul><li>Want a certificate and nothing else</li><li>Can’t attend live sessions</li><li>Expect a finished product without building it</li></ul></div></div></div></section>
-<section id="how" style="padding-bottom:0"><div class="wrap"><h2>How it works</h2><div class="cols"><div class="col"><b style="color:var(--blue)">Step 1</b><h3>Join</h3><p>Pay ₹149 once. Your dashboard unlocks at once.</p></div><div class="col"><b style="color:var(--blue)">Step 2</b><h3>Learn live</h3><p>Two sessions a week. Join from your dashboard.</p></div><div class="col"><b style="color:var(--blue)">Step 3</b><h3>Pick a problem</h3><p>Post problems, vote, and choose the one you want to build.</p></div><div class="col"><b style="color:var(--blue)">Step 4</b><h3>Build with a team</h3><p>The system matches you with two others. You ship an MVP together.</p></div></div></div></section>
+<section id="how" style="padding-bottom:0"><div class="wrap"><h2>How it works</h2><div class="cols"><div class="col"><b style="color:var(--blue)">Step 1</b><h3>Join</h3><p>Pay ₹149 once. Your dashboard unlocks at once.</p></div><div class="col"><b style="color:var(--blue)">Step 2</b><h3>Learn live</h3><p>Two sessions a week. Join from your dashboard.</p></div><div class="col"><b style="color:var(--blue)">Step 3</b><h3>Pick a problem</h3><p>Post problems, vote, and choose the one you want to build.</p></div><div class="col"><b style="color:var(--blue)">Step 4</b><h3>Build with a team</h3><p>The system matches you with two others. You ship an MVP together.</p></div></div><div class="ctarow"><button class="btn" onclick="pay('how')">Join for ₹149</button> <span class="mut">30 days of access. No autopay.</span></div></div></section>
 <section id="curriculum"><div class="wrap"><h2>Built for where you're starting from</h2>
 <div class="cols">
 <div class="col"><h3>Students</h3><p>Ship real projects for your resume, not tutorials you forget.</p></div>
@@ -156,6 +153,9 @@ function home(){return `
 <p>Circles are matched by skills, not by chance. You work with people from different companies and colleges.</p>
 <button class="btn gold" onclick="pay('sprint')">Join and get matched</button></div></section>
 <section id="glance" style="padding-bottom:0"><div class="wrap"><h2>ShipLab at a glance</h2><dl class="glance"><div><dt>What it is</dt><dd>A membership for live AI app-building sessions.</dd></div><div><dt>Price</dt><dd>₹149 for 30 days. No autopay.</dd></div><div><dt>Sessions</dt><dd>Two live sessions a week.</dd></div><div><dt>Circle sprint</dt><dd>Last two sessions each month. A circle of three builds an MVP.</dd></div><div><dt>Who it’s for</dt><dd>Builders and working professionals.</dd></div></dl></div></section>
+<section id="fit" style="padding-bottom:0"><div class="wrap"><h2>Is ShipLab for you?</h2><div class="fit">
+<div class="card"><h3>A good fit if you</h3><ul><li>Want to build and ship, not only watch videos</li><li>Have an idea, or want to find one worth building</li><li>Can join live sessions twice a week</li></ul></div>
+<div class="card"><h3>Not a fit if you</h3><ul><li>Want a certificate and nothing else</li><li>Can’t attend live sessions</li><li>Expect a finished product without building it</li></ul></div></div></div></section>
 <section id="pricing"><div class="wrap price"><div><h2>One plan. No autopay.</h2><p>Pay ₹149 for 30 days of access. That is about ₹19 per live session. We never charge you automatically. Renew only when you want to.</p><p class="mut">Secure checkout by Dodo Payments.</p></div>
 <div class="card"><div class="amt">₹149<small> /30 days</small></div><p class="mut" style="margin:8px 0 0">About ₹5 a day.</p><ul><li>8 live sessions a month</li><li>Problem board and circle matching</li><li>Monthly MVP sprint and demo day</li><li>Builder community</li></ul><button class="btn" style="width:100%" onclick="pay('pricing')">Join for ₹149</button><p class="mut" style="margin:10px 0 0;text-align:center">One payment. Nothing renews by itself.</p></div></div></section>
 <section id="faq" style="padding-top:0"><div class="wrap"><h2>Questions</h2>
@@ -166,37 +166,39 @@ function home(){return `
 <details><summary>Does ShipLab charge automatically?</summary><p>No. There is no autopay. You pay ₹149 for 30 days of access and renew only when you want to.</p></details></div></section>
 <div class="cta"><div class="wrap"><h2>Your next startup starts with 30 days of building.</h2><p>Join live sessions, find your team, and ship an MVP.</p><button class="btn" onclick="pay('footer')">Join for ₹149</button><p style="margin:12px auto 0;color:#0E1A40">No autopay. Renew only if you want to.</p></div></div>
 <footer><div class="wrap">ShipLab. Live AI sessions for builders in India. Payments by Dodo Payments.</div></footer>
-<div class="stick"><button class="btn gold" onclick="pay('sticky')">Join for ₹149 · No autopay</button></div>`}
+${S.paid?'':`<div class="stick"><button class="btn gold" onclick="pay('sticky')">Join for ₹149 · No autopay</button></div>`}`}
 const AB={headline:{A:'Ship your first AI app in 30 days.',B:'Build an AI app and meet your co-founder in 30 days.'}};
 function pickVariant(stored,r,forced){return forced==='A'||forced==='B'?forced:stored==='A'||stored==='B'?stored:(r<.5?'A':'B')}
 (function(){let st=null,f=(location.search.match(/[?&]ab=([AB])\b/)||[])[1];try{st=localStorage.getItem('sl_ab')}catch(e){}
 S.ab=pickVariant(st,Math.random(),f);try{localStorage.setItem('sl_ab',S.ab)}catch(e){}track('exp_view')})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function login(){const r=S.mode==='register',buy=r&&S.intent;return `<div class="pg wrap auth">
+<p style="grid-column:1/-1;margin:0"><button class="lnk" style="padding:0" onclick="go('home')">← Back to ShipLab</button></p>
 ${r?`<div><h2>Build your first AI app in 30 days</h2><ul class="ticks"><li>8 live sessions a month</li><li>A team of three and one shipped MVP</li><li>₹149 for 30 days. No autopay</li></ul></div>`:''}
 <div class="card">${buy?'<p class="mut">Step 1 of 2: your account. Step 2: pay ₹149.</p>':''}<h3 style="margin-bottom:14px">${r?'Create your account':'Log in'}</h3>
 <div onkeydown="if(event.key==='Enter'&&event.target.tagName==='INPUT')submitAuth()">
 ${r?`<label for="nm">Display name (what should we call you?)</label><input id="nm" autocomplete="nickname" maxlength="40">`:''}
 <label for="em">Email</label><input id="em" type="email" autocomplete="email">
-<label for="pw">Password</label><input id="pw" type="password" autocomplete="${r?'new-password':'current-password'}"${r?' placeholder="8 characters or more"':''}></div>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="${r?'new-password':'current-password'}"${r?' placeholder="8+, 1 capital, 1 special"':''}></div>
 <label class="mut" style="display:block;margin:-6px 0 12px;font-weight:400"><input type="checkbox" style="width:auto;margin:0 6px 0 0" onchange="$('#pw').type=this.checked?'text':'password'">Show password</label>
 <p id="err" role="alert" style="color:#C62828;margin:0 0 12px"></p>
 ${r?'':'<p style="margin:-6px 0 12px"><button class="lnk" style="text-decoration:underline;padding:0" onclick="forgot()">Forgot password?</button></p>'}
 <button id="go" class="btn" style="width:100%" onclick="submitAuth()">${buy?'Continue to payment':r?'Create account':'Log in'}</button>
 <p class="mut" style="margin:14px 0 0">${r?'Have an account?':'New here?'} <button class="lnk" style="text-decoration:underline" onclick="go('${r?'login':'register'}')">${r?'Log in':'Create account'}</button></p></div></div>`}
+const strong=p=>p.length>=8&&/[A-Z]/.test(p)&&/[^A-Za-z0-9\s]/.test(p),PWMSG='Use 8+ characters with a capital letter and a special character.';
 function forgot(){const e=$('#em').value.trim(),er=$('#err');
 if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter your email, then tap Forgot password.';return}
 if(!window.SL){down();return}
 SL.forgot(e).then(()=>{er.textContent='Check your email for a reset link.'},m=>{er.textContent=m.message||m})}
 function submitAuth(){const e=$('#em').value.trim(),p=$('#pw').value,n=$('#nm')?$('#nm').value.trim():'',er=$('#err');
 if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
-if(p.length<8){er.textContent='Use at least 8 characters for your password.';return}
+if(S.mode==='register'?!strong(p):!p){er.textContent=S.mode==='register'?PWMSG:'Enter your password.';return}
 if(S.mode==='register'&&!n){er.textContent='Enter your name.';return}
 track(S.mode+'_submit');
 if(window.SL){const b=$('#go');if(b.disabled)return;b.disabled=true;SL.email(S.mode,e,p,n).then(u=>signin(u.name,u.admin),m=>{b.disabled=false;er.textContent=m.message||m});return}
 if(!DEMO){down();return}
 signin(n||e.split('@')[0])}
-function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:DEMO;toast('Welcome, '+S.user);track('login');go(window.SL&&S.admin&&!S.paid?'admin':'dashboard');if(S.intent&&!window.SL){S.intent=0;setTimeout(()=>pay('resume'),400)}}
+function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:DEMO;toast('Welcome, '+S.user);track('login');const nx=S.next;S.next=null;go(nx||(window.SL&&S.admin&&!S.paid?'admin':'dashboard'));if(S.intent&&!window.SL){S.intent=0;setTimeout(()=>pay('resume'),400)}}
 function logout(){window.SL&&SL.out();S.user=null;S.paid=false;S.admin=false;go('home')}
 const SLOTS=['Weekday evenings','Weekend mornings'],ROLES=['Frontend','Backend','AI and automation','Product'],LEVELS=['Beginner','Intermediate','Advanced'],MINATT=50,W={role:40,problem:25,slots:15,level:10,commit:10},PN={role:'Skill mix',problem:'Same problem',slots:'Time overlap',level:'Level mix',commit:'Attendance'},WE='Weekday evenings',WM='Weekend mornings';
 const mem=(n,role,level,pi,slots,c,active=true)=>({n,role,level,problem:S.problems[pi].t,slots,c,a:Math.round(c/6*100),active}),key=m=>m.id||m.n;
@@ -232,7 +234,7 @@ function locked(){return `<div class="pg wrap"><h2>Hi, ${S.user}</h2>
 <div class="dash"><div class="tabs">${['Overview','Sessions','Problems','Circle','Membership'].map(t=>`<button class="tab" disabled>${t} 🔒</button>`).join('')}</div>
 <div><div class="card"><h3>Your membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p>8 live sessions a month, problem board and build circles.</p><span class="tag">Not active</span></div>
 <div class="g2" style="margin-top:18px"><div class="card"><div class="stat">8</div>Sessions a month</div><div class="card"><div class="stat">0</div>Sessions used</div><div class="card"><div class="stat">Off</div>Autopay</div></div></div></div></div>`}
-function dash(){if(!S.user){go('login');return ''}
+function dash(){if(!S.user){S.next='dashboard';go('login');return ''}
 if(!S.paid)return locked();
 const tabs=['Overview','Sessions','Problems','Circle','Membership'];
 let b='';
@@ -253,7 +255,8 @@ function addSession(){const t=$('#st').value.trim(),w=$('#sw').value,mins=+$('#s
 if(!t||!w||!(mins>0)||!/^https:\/\//.test(u)){toast('Fill title, time, length and an https link');return}
 if(window.SL){SL.addSession(t,new Date(w).toISOString(),mins,u);return}
 S.sessions.push([new Date(w).toLocaleDateString('en-IN'),new Date(w).toLocaleTimeString('en-IN'),esc(t),new Date(w).getTime(),'n'+S.sessions.length]);toast('Session added');draw()}
-function admin(){if(!S.user||!S.admin){go(S.user?'dashboard':'login');return ''}
+function admin(){if(!S.user)S.next='admin';
+if(!S.user||!S.admin){go(S.user?'dashboard':'login');return ''}
 const active=S.members.filter(m=>m.active).length,month=new Date().toISOString().slice(0,7),rev=S.payments.filter(p=>p.created_at.startsWith(month)).reduce((s,p)=>s+p.amount,0)/100;
 return `<div class="pg wrap"><h2>Admin panel</h2><div class="g2"><div class="card"><div class="stat">${active}</div>Active members</div><div class="card"><div class="stat">₹${rev}</div>Revenue this month</div><div class="card"><div class="stat">${S.members.length-active}</div>Not active</div></div>
 <div class="card" style="margin-top:18px"><h3>Sessions</h3>${S.sessions.map(s=>`<div class="row2"><span>${s[0]} ${s[1]}: ${s[2]}</span></div>`).join('')||'<p class="mut">No upcoming sessions.</p>'}
@@ -270,7 +273,8 @@ if(!DEMO){down();return}
 $('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="card"><h3>ShipLab membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p class="mut">One payment for 30 days. No autopay. Demo checkout: connect Dodo Payments keys to take real payments.</p><button class="btn" style="width:100%" onclick="paid()">Pay ₹149</button><button class="btn ghost" style="width:100%;margin-top:8px;color:var(--ink)" onclick="$('#modal').innerHTML=''">Close</button></div></div>`}
 const fmtD=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function paid(){track('paid');S.paid=true;S.until=fmtD(Date.now()+30*864e5);$('#modal').innerHTML='';toast('Payment received. Welcome in.');go('dashboard');draw()}
-function draw(){const h=location.hash.slice(1)||'home';nav();if(h==='login'||h==='register')S.mode=h;app.innerHTML=h==='login'||h==='register'?login():h==='dashboard'?dash():h==='admin'?admin():home();if(h!=='home'||true){}}
+function draw(){const h=location.hash.slice(1)||'home';nav();if(h==='login'||h==='register')S.mode=h;app.innerHTML=h==='login'||h==='register'?login():h==='dashboard'?dash():h==='admin'?admin():home();
+if(S.paid&&h!=='dashboard'&&h!=='admin')app.querySelectorAll('button[onclick^="pay("]').forEach(b=>{b.textContent='Open dashboard';b.onclick=()=>go('dashboard')});if(h!=='home'||true){}}
 window.addEventListener('hashchange',()=>{draw();window.scrollTo(0,0)});
 draw();
 </script>

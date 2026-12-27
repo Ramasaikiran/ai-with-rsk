@@ -27,10 +27,10 @@ test('logged-out Join goes to login, then resumes to checkout; full pay flow',as
   const d=loadPage({stored:'A'});
   clickText(d,'Join for ₹149');await wait(30);
   assert.equal(d.window.location.hash,'#register');assert.match(text(d),/Step 1 of 2/);
-  val(d,'#nm','Test User');val(d,'#em','bad');val(d,'#pw','longenough1');
+  val(d,'#nm','Test User');val(d,'#em','bad');val(d,'#pw','Longenough1!');
   clickText(d,'Continue to payment');assert.match(text(d),/valid email/);
-  val(d,'#em','t@x.co');val(d,'#pw','short');clickText(d,'Continue to payment');assert.match(text(d),/at least 8/);
-  val(d,'#pw','longenough1');clickText(d,'Continue to payment');await wait(700);
+  val(d,'#em','t@x.co');val(d,'#pw','short');clickText(d,'Continue to payment');assert.match(text(d),/8\+ characters/);
+  val(d,'#pw','Longenough1!');clickText(d,'Continue to payment');await wait(700);
   assert.equal(d.window.location.hash,'#dashboard');
   assert.ok(btn(d,'Pay ₹149'),'checkout opens after login');
   assert.match(text(d),/No autopay/);
@@ -86,4 +86,13 @@ test('A/B black box: forced variant, stored variant, event stream',async()=>{
   clickText(a,'Join ₹149');
   const ev1=JSON.parse(ev(a,'JSON.stringify(window.dataLayer)'));
   assert.ok(ev1.some(e=>e.event==='cta_header'&&e.variant==='A'));
+});
+test('signup: password rule, no navbar, direct admin link, paid CTAs',async()=>{
+  const d=loadPage({stored:'A'});ev(d,`go('register')`);await wait(30);
+  assert.ok(doc(d).querySelector('header').hidden);
+  val(d,'#nm','A');val(d,'#em','a@x.co');
+  for(const p of ['Short1!','alllower1!','NoSpecial11']){val(d,'#pw',p);clickText(d,'Create account');assert.match(text(d),/capital letter/,p)}
+  ev(d,`go('admin')`);await wait(30);assert.equal(ev(d,'S.next'),'admin');
+  ev(d,`signin('Boss')`);await wait(30);assert.equal(d.window.location.hash,'#admin');assert.ok(!doc(d).querySelector('header').hidden);
+  ev(d,`S.paid=true;go('home')`);await wait(30);assert.ok(btn(d,'Open dashboard'));assert.ok(!btn(d,'Join for ₹149'));
 });

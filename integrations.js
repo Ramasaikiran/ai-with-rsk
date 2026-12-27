@@ -41,10 +41,10 @@ async function loadSession(s){if(!s)return;uid=s.user.id;const p=await getProfil
   await loadData();draw();
   try{const at=+localStorage.getItem('sl_intent');localStorage.removeItem('sl_intent');if(at&&Date.now()-at<36e5&&!S.paid)pay('resume')}catch(e){}}
 function newPassword(){$('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="New password"><div class="card"><h3>Set a new password</h3><label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password"><button class="btn" id="sv" style="width:100%">Save password</button></div></div>';
-  $('#sv').onclick=async()=>{const password=$('#npw').value;if(password.length<8){toast('Use at least 8 characters');return}
+  $('#sv').onclick=async()=>{const password=$('#npw').value;if(!strong(password)){toast(PWMSG);return}
     const{error}=await sb.auth.updateUser({password});if(error){toast(error.message);return}$('#modal').innerHTML='';toast('Password saved');go('dashboard')}}
 sb.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY')setTimeout(newPassword,0)});
-sb.auth.getSession().then(async({data})=>{await loadSession(data.session);if(fromEmail&&data.session)go('dashboard')});
+sb.auth.getSession().then(async({data})=>{await loadSession(data.session);if(data.session&&S.next){go(S.next);S.next=null}else if(fromEmail&&data.session)go('dashboard')});
 // Expired or already used link: say so and show how to get a new one.
 if(linkError){history.replaceState(null,'',location.pathname+'#register');draw();$('#err').textContent='That link expired or was already used. Try logging in. If that fails, create the account again for a new link.'}
 // Token is spent only on click, so email scanners cannot use it up.
