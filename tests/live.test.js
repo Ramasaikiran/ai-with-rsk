@@ -12,10 +12,19 @@ test('live mode: real data only, stored HTML never executes',async()=>{
   await wait(100);ev(d,`go('admin')`);await wait(50);
   assert.match(text(d),/₹149/);assert.match(text(d),/1Active members/);
   assert.equal(doc(d).querySelectorAll('img').length,0);
-  ev(d,`S.tab='Problems';go('dashboard')`);await wait(50);
+  ev(d,`S.paid=true;S.tab='Problems';go('dashboard')`);await wait(50);
   assert.match(text(d),/▲ 2/);assert.doesNotMatch(text(d),/Anjali/);assert.equal(doc(d).querySelectorAll('img').length,0);
 });
 test('profile saves with an empty problem board',async()=>{
   const d=loadPage({stored:'A'});ev(d,`signin('U');paid();S.problems=[];S.tab='Circle';draw()`);await wait(20);
   ev(d,`saveProf()`);assert.equal(ev(d,'S.prefs.problem'),null);
+});
+test('checkout failure shows a message instead of doing nothing',async()=>{
+  const d=loadPage({stored:'A'}),w=d.window;
+  const q=()=>{const o=new Proxy({},{get:(_,k)=>k==='then'?r=>r({data:null}):()=>o});return o};
+  w.supabase={createClient:()=>({from:q,rpc:async()=>({data:[]}),auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:'a',email:'a@x.co'},access_token:'t'}}})}})};
+  w.fetch=async()=>({ok:false,status:500,json:async()=>{throw new Error('html page')}});
+  const s=w.document.createElement('script');s.textContent=fs.readFileSync(new URL('../integrations.js',import.meta.url),'utf8');w.document.body.append(s);
+  await wait(60);ev(d,`pay('hero')`);await wait(60);
+  assert.match(text(d),/Payments are unavailable right now \(500\)/);
 });

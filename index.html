@@ -88,6 +88,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-siz
 .row2:first-of-type{border-top:0}
 .mut{color:var(--mut);font-size:.92rem}
 .tag{font-size:.8rem;border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--mut)}
+.lockbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-color:var(--gold);margin-bottom:24px}.tab:disabled{opacity:.55;cursor:not-allowed}
 .lock{background:var(--line);padding:18px;border-radius:4px;text-align:center}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:520px}
@@ -120,10 +121,10 @@ function down(){toast('Could not connect. Refresh and try again.')}
 function go(r){location.hash=r}
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function scrollTo2(id){if(location.hash.slice(1)&&location.hash.slice(1)!=='home'){go('home')}setTimeout(()=>{const e=document.getElementById(id);e&&e.scrollIntoView()},60)}
-function nav(){const h=location.hash.slice(1)||'home';let x='';
-if(h==='home'||!S.user){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`}
-if(S.user){x+=`${S.paid||S.admin?`<button class="lnk" onclick="go('dashboard')">Dashboard</button>`:`<button class="btn sm" onclick="pay('header')">Join ₹149</button>`}${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`}
-else x+=`<button class="lnk" onclick="go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`;
+function nav(){const h=location.hash.slice(1)||'home',inApp=S.user&&(h==='dashboard'||h==='admin');let x='';
+if(!inApp){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`;
+x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
+else x=`<button class="lnk" onclick="go('dashboard')">Dashboard</button>${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`;
 $('#nav').innerHTML=x}
 function home(){return `
 <div class="hero"><div class="wrap grid"><div>
@@ -171,7 +172,7 @@ function pickVariant(stored,r,forced){return forced==='A'||forced==='B'?forced:s
 S.ab=pickVariant(st,Math.random(),f);try{localStorage.setItem('sl_ab',S.ab)}catch(e){}track('exp_view')})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function login(){const r=S.mode==='register';return `<div class="pg wrap" style="max-width:440px"><h2>${r?'Create your account':'Log in'}</h2><div class="card">
-${r?`<label for="nm">Full name</label><input id="nm" autocomplete="name">`:''}
+${r?`<label for="nm">Display name (what should we call you?)</label><input id="nm" autocomplete="nickname" maxlength="40">`:''}
 <label for="em">Email</label><input id="em" type="email" autocomplete="email">
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="${r?'new-password':'current-password'}">
 <p id="err" role="alert" style="color:#C62828;margin:0 0 12px"></p>
@@ -189,7 +190,7 @@ if(S.mode==='register'&&!n){er.textContent='Enter your name.';return}
 if(window.SL){SL.email(S.mode,e,p,n).then(u=>signin(u.name,u.admin),m=>{er.textContent=m.message||m});return}
 if(!DEMO){down();return}
 signin(n||e.split('@')[0])}
-function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:DEMO;toast('Welcome, '+S.user);track('login');go('dashboard');if(S.intent&&!window.SL){S.intent=0;setTimeout(()=>pay('resume'),400)}}
+function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:DEMO;toast('Welcome, '+S.user);track('login');go(window.SL&&S.admin&&!S.paid?'admin':'dashboard');if(S.intent&&!window.SL){S.intent=0;setTimeout(()=>pay('resume'),400)}}
 function logout(){window.SL&&SL.out();S.user=null;S.paid=false;S.admin=false;go('home')}
 const SLOTS=['Weekday evenings','Weekend mornings'],ROLES=['Frontend','Backend','AI and automation','Product'],LEVELS=['Beginner','Intermediate','Advanced'],MINATT=50,W={role:40,problem:25,slots:15,level:10,commit:10},PN={role:'Skill mix',problem:'Same problem',slots:'Time overlap',level:'Level mix',commit:'Attendance'},WE='Weekday evenings',WM='Weekend mornings';
 const mem=(n,role,level,pi,slots,c,active=true)=>({n,role,level,problem:S.problems[pi].t,slots,c,a:Math.round(c/6*100),active}),key=m=>m.id||m.n;
@@ -220,8 +221,13 @@ function publishTeams(){S.published=S.teams;window.SL&&SL.publish(S.teams);toast
 function teamTab(){const p=S.prefs,mine=S.published&&S.published.find(t=>t.m.some(m=>m.me));
 return `<div class="g2"><div class="card"><h3>Your matching profile</h3><p class="mut">The system builds your team from this.</p><label for="pr">Main skill</label><select id="pr">${ROLES.map(r=>`<option ${p.role===r?'selected':''}>${r}</option>`).join('')}</select><label for="pl">Level</label><select id="pl">${LEVELS.map(r=>`<option ${p.level===r?'selected':''}>${r}</option>`).join('')}</select><label for="pp">Problem you want to build</label><select id="pp">${S.problems.map((x,i)=>`<option value="${i}" ${p.problem===x.t?'selected':''}>${x.t}</option>`).join('')}</select><label for="ps">When you can meet</label><select id="ps">${SLOTS.map(r=>`<option ${p.slots===r?'selected':''}>${r}</option>`).join('')}</select><button class="btn sm" onclick="saveProf()">Save profile</button></div><div class="card"><h3>Your build circle</h3>${mine?mine.m.map(m=>`<div class="row2"><span>${m.me?'You':m.n}</span><span class="tag">${m.role||''}</span></div>`).join(''):`<p class="mut">The system forms circles in the last two sessions of the month. Finish your profile first.</p>`}</div></div>`}
 function saveProf(){S.prefs={role:$('#pr').value,level:$('#pl').value,problem:S.problems[$('#pp').value]?.t||null,slots:$('#ps').value};window.SL&&SL.prefs(S.prefs);toast('Profile saved');draw()}
+function locked(){return `<div class="pg wrap"><h2>Hi, ${S.user}</h2>
+<div class="card lockbar"><div><b>🔒 Pay ₹149 to unlock your dashboard</b><div class="mut">Sessions, problem board and build circles stay locked until payment.</div></div><button class="btn" onclick="pay('paywall')">Unlock for ₹149</button></div>
+<div class="dash"><div class="tabs">${['Overview','Sessions','Problems','Circle','Membership'].map(t=>`<button class="tab" disabled>${t} 🔒</button>`).join('')}</div>
+<div><div class="card"><h3>Your membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p>8 live sessions a month, problem board and build circles.</p><span class="tag">Not active</span></div>
+<div class="g2" style="margin-top:18px"><div class="card"><div class="stat">8</div>Sessions a month</div><div class="card"><div class="stat">0</div>Sessions used</div><div class="card"><div class="stat">Off</div>Autopay</div></div></div></div></div>`}
 function dash(){if(!S.user){go('login');return ''}
-if(!S.paid&&!S.admin)return `<div class="pg wrap" style="max-width:480px"><h2>Join to open your dashboard</h2><div class="card"><div class="amt">₹149<small> /30 days</small></div><p class="mut" style="margin:12px 0">8 live sessions, problem board and build circles. No autopay.</p><button class="btn" style="width:100%" onclick="pay('paywall')">Pay ₹149</button></div></div>`;
+if(!S.paid)return locked();
 const tabs=['Overview','Sessions','Problems','Circle','Membership'];
 let b='';
 if(S.tab==='Overview')b=`<div class="g2"><div class="card"><h3>Next session</h3>${S.sessions[0]?`<p class="mut">${S.sessions[0][0]}, ${S.sessions[0][1]}</p><p>${S.sessions[0][2]}</p>${act(S.sessions[0])}<p class="mut" style="margin:10px 0 0">The link opens 24 hours before. Join only from here.</p>`:'<p class="mut">No session scheduled yet.</p>'}</div>

@@ -79,9 +79,13 @@ window.SL={
  async addSession(t,s,mins,url){const{error}=await sb.rpc('add_session',{t,s,mins,url});if(error){toast('Session not added');return}toast('Session added');await loadData();draw()},
  async forgot(email){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});if(error)throw error.message},
  async pay(){
-  const{data:{session}}=await sb.auth.getSession();
-  const r=await fetch('/api/create-checkout',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});
-  const j=await r.json();if(!r.ok){toast(j.error||'Could not start checkout');return}
-  location.href=j.url},
+  toast('Opening checkout…');
+  try{const{data:{session}}=await sb.auth.getSession();
+   if(!session){S.user=null;go('login');toast('Log in again to pay');return}
+   const r=await fetch('/api/create-checkout',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||!j.url){toast(j.error||'Payments are unavailable right now ('+r.status+')');return}
+   location.href=j.url}
+  catch(e){toast('Could not reach checkout. Try again.')}},
  async out(){await sb.auth.signOut()}
 };
