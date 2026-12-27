@@ -93,3 +93,8 @@ test('v2: board, votes, posting, prefs and sessions are guarded',async()=>{
   await fails(db.query(`select add_session('x',now(),60,'https://a.b')`),/Admins only/);
   await as(U.adm);await db.query(`select add_session('New',now(),60,'https://meet.test/z')`);
 });
+test('free accounts read no sessions or problems',async()=>{
+  await as(U.exp);
+  for(const q of ['select * from sessions','select * from problems','select * from board()'])assert.equal((await db.query(q)).rows.length,0,q);
+  await as(U.m);assert.ok((await db.query('select * from sessions')).rows.length>0);
+});
