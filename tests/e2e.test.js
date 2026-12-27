@@ -38,12 +38,12 @@ test('logged-out Join goes to login, then resumes to checkout; full pay flow',as
   clickText(d,'Pay ₹149');await wait(50);
   assert.match(text(d),/Access until/);assert.ok(!btn(d,'Cancel membership'));
 });
-test('gating: unpaid member cannot join or see teams',async()=>{
+test('gating: unpaid member sees only the paywall',async()=>{
   const d=loadPage({stored:'A'});
-  ev(d,`signin('Guest')`);await wait(20);
-  assert.ok(btn(d,'Subscribe'));
-  clickText(d,'Circle');assert.match(text(d),/Circles form for builders/);
-  assert.doesNotMatch(text(d),/meet\.google|zoom\.us/);
+  ev(d,`signin('Guest');S.admin=false;draw()`);await wait(20);
+  assert.match(text(d),/Join to open your dashboard/);assert.ok(btn(d,'Pay ₹149'));
+  assert.ok(!btn(d,'Dashboard')&&!btn(d,'Admin')&&!btn(d,'Circle'));
+  assert.doesNotMatch(text(d),/Next session|Problem board\b.*Post|meet\.google/);
 });
 test('paid: link opens only inside 24h, join logs attendance',async()=>{
   const d=loadPage({stored:'A'});

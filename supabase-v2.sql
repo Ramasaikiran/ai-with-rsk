@@ -56,3 +56,15 @@ begin
   insert into session_links values(sid,url);
   return sid;
 end$$;
+
+-- Free accounts see nothing from the dashboard, even through the API.
+drop policy if exists "members read sessions" on sessions;
+create policy "members read sessions" on sessions for select to authenticated using(is_active() or is_admin());
+drop policy if exists "read problems" on problems;
+create policy "read problems" on problems for select to authenticated using(is_active() or is_admin());
+drop policy if exists "own votes" on problem_votes;
+create policy "own votes" on problem_votes for all using(auth.uid()=user_id) with check(auth.uid()=user_id and is_active());
+create or replace function board() returns table(id bigint,title text,author text,votes int,mine boolean) language sql security definer set search_path=public as $$
+  select p.id,p.title,split_part(coalesce(pr.full_name,'Member'),' ',1),count(v.user_id)::int,coalesce(bool_or(v.user_id=auth.uid()),false)
+  from problems p join profiles pr on pr.id=p.user_id left join problem_votes v on v.problem_id=p.id
+  where is_active() or is_admin() group by p.id,pr.full_name order by 4 desc,p.id desc limit 50$$;
