@@ -6,4 +6,4 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /api/
 
-Sitemap: https://YOURDOMAIN/sitemap.xml
+Sitemap: https://ai-with-rsk.vercel.app/sitemap.xml

@@ -10,6 +10,6 @@
 - Audience: students building a portfolio, working professionals speeding up their work with AI, and founders validating and shipping an idea. No coding background required.
 
 ## Pages
-- [Home](https://YOURDOMAIN/): overview, curriculum, pricing, FAQ
-- [Pricing](https://YOURDOMAIN/#pricing): the single ₹149/month plan
-- [FAQ](https://YOURDOMAIN/#faq): common questions on prerequisites, teams, cancellation
+- [Home](https://ai-with-rsk.vercel.app/): overview, curriculum, pricing, FAQ
+- [Pricing](https://ai-with-rsk.vercel.app/#pricing): the single ₹149/month plan
+- [FAQ](https://ai-with-rsk.vercel.app/#faq): common questions on prerequisites, teams, cancellation

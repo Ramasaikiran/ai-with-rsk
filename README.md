@@ -26,3 +26,6 @@ cd tests && npm install && npm test
 A/B test: add ?ab=A or ?ab=B to the URL to force a variant. Events carry the variant.
 
 Set COMMUNITY_URL in index.html to your group invite link.
+
+In Supabase Auth password settings, require 8+ characters with upper case and symbols.
+Admin panel: https://ai-with-rsk.vercel.app/#admin (needs role='admin').
