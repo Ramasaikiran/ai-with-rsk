@@ -46,7 +46,7 @@ function newPassword(){$('#modal').innerHTML='<div class="modal" role="dialog" a
 sb.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY')setTimeout(newPassword,0)});
 sb.auth.getSession().then(async({data})=>{await loadSession(data.session);if(fromEmail&&data.session)go('dashboard')});
 // Expired or already used link: say so and show how to get a new one.
-if(linkError){history.replaceState(null,'',location.pathname+'#login');S.mode='register';draw();$('#err').textContent='That link expired or was already used. Try logging in. If that fails, create the account again for a new link.'}
+if(linkError){history.replaceState(null,'',location.pathname+'#register');draw();$('#err').textContent='That link expired or was already used. Try logging in. If that fails, create the account again for a new link.'}
 // Token is spent only on click, so email scanners cannot use it up.
 if(tokenHash){const type=qp.get('type')||'email';
   $('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="Confirm email"><div class="card"><h3>'+(type==='recovery'?'Reset your password':'Confirm your email')+'</h3><p class="mut">One click to continue.</p><button class="btn" id="cf" style="width:100%">Continue</button></div></div>';

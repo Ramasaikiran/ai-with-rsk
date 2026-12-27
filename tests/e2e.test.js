@@ -26,12 +26,11 @@ test('landing: SEO markup is valid',()=>{
 test('logged-out Join goes to login, then resumes to checkout; full pay flow',async()=>{
   const d=loadPage({stored:'A'});
   clickText(d,'Join for ₹149');await wait(30);
-  assert.equal(d.window.location.hash,'#login');
-  clickText(d,'Create account');                                   // switch to register
+  assert.equal(d.window.location.hash,'#register');assert.match(text(d),/Step 1 of 2/);
   val(d,'#nm','Test User');val(d,'#em','bad');val(d,'#pw','longenough1');
-  clickText(d,'Create account');assert.match(text(d),/valid email/);
-  val(d,'#em','t@x.co');val(d,'#pw','short');clickText(d,'Create account');assert.match(text(d),/at least 8/);
-  val(d,'#pw','longenough1');clickText(d,'Create account');await wait(700);
+  clickText(d,'Continue to payment');assert.match(text(d),/valid email/);
+  val(d,'#em','t@x.co');val(d,'#pw','short');clickText(d,'Continue to payment');assert.match(text(d),/at least 8/);
+  val(d,'#pw','longenough1');clickText(d,'Continue to payment');await wait(700);
   assert.equal(d.window.location.hash,'#dashboard');
   assert.ok(btn(d,'Pay ₹149'),'checkout opens after login');
   assert.match(text(d),/No autopay/);

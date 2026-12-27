@@ -88,6 +88,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-siz
 .row2:first-of-type{border-top:0}
 .mut{color:var(--mut);font-size:.92rem}
 .tag{font-size:.8rem;border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--mut)}
+.auth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px;align-items:start;max-width:880px}.ticks{list-style:none;padding:0}.ticks li::before{content:"✓ ";color:var(--ok);font-weight:700}
 .lockbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-color:var(--gold);margin-bottom:24px}.tab:disabled{opacity:.55;cursor:not-allowed}
 .lock{background:var(--line);padding:18px;border-radius:4px;text-align:center}
 .scroll{overflow-x:auto}
@@ -123,7 +124,7 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.se
 function scrollTo2(id){if(location.hash.slice(1)&&location.hash.slice(1)!=='home'){go('home')}setTimeout(()=>{const e=document.getElementById(id);e&&e.scrollIntoView()},60)}
 function nav(){const h=location.hash.slice(1)||'home',inApp=S.user&&(h==='dashboard'||h==='admin');let x='';
 if(!inApp){x=`<button class="lnk hide" onclick="scrollTo2('curriculum')">Curriculum</button><button class="lnk hide" onclick="scrollTo2('sprint')">Sprints</button><button class="lnk hide" onclick="scrollTo2('pricing')">Pricing</button><button class="lnk hide" onclick="scrollTo2('faq')">FAQ</button>`;
-x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
+x+=S.user?`<button class="btn sm" onclick="go('dashboard')">My dashboard</button>`:`<button class="lnk" onclick="S.intent=0;go('login')">Log in</button><button class="btn sm" onclick="pay('header')">Join ₹149</button>`}
 else x=`<button class="lnk" onclick="go('dashboard')">Dashboard</button>${S.admin?`<button class="lnk" onclick="go('admin')">Admin</button>`:''}<button class="lnk" onclick="logout()">Log out</button>`;
 $('#nav').innerHTML=x}
 function home(){return `
@@ -171,14 +172,18 @@ function pickVariant(stored,r,forced){return forced==='A'||forced==='B'?forced:s
 (function(){let st=null,f=(location.search.match(/[?&]ab=([AB])\b/)||[])[1];try{st=localStorage.getItem('sl_ab')}catch(e){}
 S.ab=pickVariant(st,Math.random(),f);try{localStorage.setItem('sl_ab',S.ab)}catch(e){}track('exp_view')})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function login(){const r=S.mode==='register';return `<div class="pg wrap" style="max-width:440px"><h2>${r?'Create your account':'Log in'}</h2><div class="card">
+function login(){const r=S.mode==='register',buy=r&&S.intent;return `<div class="pg wrap auth">
+${r?`<div><h2>Build your first AI app in 30 days</h2><ul class="ticks"><li>8 live sessions a month</li><li>A team of three and one shipped MVP</li><li>₹149 for 30 days. No autopay</li></ul></div>`:''}
+<div class="card">${buy?'<p class="mut">Step 1 of 2: your account. Step 2: pay ₹149.</p>':''}<h3 style="margin-bottom:14px">${r?'Create your account':'Log in'}</h3>
+<div onkeydown="if(event.key==='Enter'&&event.target.tagName==='INPUT')submitAuth()">
 ${r?`<label for="nm">Display name (what should we call you?)</label><input id="nm" autocomplete="nickname" maxlength="40">`:''}
 <label for="em">Email</label><input id="em" type="email" autocomplete="email">
-<label for="pw">Password</label><input id="pw" type="password" autocomplete="${r?'new-password':'current-password'}">
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="${r?'new-password':'current-password'}"${r?' placeholder="8 characters or more"':''}></div>
+<label class="mut" style="display:block;margin:-6px 0 12px;font-weight:400"><input type="checkbox" style="width:auto;margin:0 6px 0 0" onchange="$('#pw').type=this.checked?'text':'password'">Show password</label>
 <p id="err" role="alert" style="color:#C62828;margin:0 0 12px"></p>
 ${r?'':'<p style="margin:-6px 0 12px"><button class="lnk" style="text-decoration:underline;padding:0" onclick="forgot()">Forgot password?</button></p>'}
-<button class="btn" style="width:100%" onclick="submitAuth()">${r?'Create account':'Log in'}</button>
-<p class="mut" style="margin:14px 0 0">${r?'Have an account?':'New here?'} <button class="lnk" style="text-decoration:underline" onclick="S.mode='${r?'login':'register'}';draw()">${r?'Log in':'Create account'}</button></p></div></div>`}
+<button id="go" class="btn" style="width:100%" onclick="submitAuth()">${buy?'Continue to payment':r?'Create account':'Log in'}</button>
+<p class="mut" style="margin:14px 0 0">${r?'Have an account?':'New here?'} <button class="lnk" style="text-decoration:underline" onclick="go('${r?'login':'register'}')">${r?'Log in':'Create account'}</button></p></div></div>`}
 function forgot(){const e=$('#em').value.trim(),er=$('#err');
 if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter your email, then tap Forgot password.';return}
 if(!window.SL){down();return}
@@ -187,7 +192,8 @@ function submitAuth(){const e=$('#em').value.trim(),p=$('#pw').value,n=$('#nm')?
 if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
 if(p.length<8){er.textContent='Use at least 8 characters for your password.';return}
 if(S.mode==='register'&&!n){er.textContent='Enter your name.';return}
-if(window.SL){SL.email(S.mode,e,p,n).then(u=>signin(u.name,u.admin),m=>{er.textContent=m.message||m});return}
+track(S.mode+'_submit');
+if(window.SL){const b=$('#go');if(b.disabled)return;b.disabled=true;SL.email(S.mode,e,p,n).then(u=>signin(u.name,u.admin),m=>{b.disabled=false;er.textContent=m.message||m});return}
 if(!DEMO){down();return}
 signin(n||e.split('@')[0])}
 function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:DEMO;toast('Welcome, '+S.user);track('login');go(window.SL&&S.admin&&!S.paid?'admin':'dashboard');if(S.intent&&!window.SL){S.intent=0;setTimeout(()=>pay('resume'),400)}}
@@ -258,13 +264,13 @@ return `<div class="pg wrap"><h2>Admin panel</h2><div class="g2"><div class="car
 
 <div class="card" style="margin-top:18px"><h3>Form teams</h3><p class="mut">Match three members with different skills for this month’s sprint.</p>${teamUI()}</div></div>`}
 function track(n){try{(window.dataLayer=window.dataLayer||[]).push({event:n,variant:S.ab});window.plausible&&plausible(n,{props:{variant:S.ab}})}catch(e){}}
-function pay(src){track('cta_'+(src||'other'));if(!S.user){S.intent=1;S.mode='register';try{localStorage.setItem('sl_intent',Date.now())}catch(e){}go('login');draw();toast('Create an account to continue');return}
+function pay(src){track('cta_'+(src||'other'));if(!S.user){S.intent=1;try{localStorage.setItem('sl_intent',Date.now())}catch(e){}go('register');draw();return}
 if(window.SL){SL.pay();return}
 if(!DEMO){down();return}
 $('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="card"><h3>ShipLab membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p class="mut">One payment for 30 days. No autopay. Demo checkout: connect Dodo Payments keys to take real payments.</p><button class="btn" style="width:100%" onclick="paid()">Pay ₹149</button><button class="btn ghost" style="width:100%;margin-top:8px;color:var(--ink)" onclick="$('#modal').innerHTML=''">Close</button></div></div>`}
 const fmtD=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function paid(){track('paid');S.paid=true;S.until=fmtD(Date.now()+30*864e5);$('#modal').innerHTML='';toast('Payment received. Welcome in.');go('dashboard');draw()}
-function draw(){const h=location.hash.slice(1)||'home';nav();app.innerHTML=h==='login'?login():h==='dashboard'?dash():h==='admin'?admin():home();if(h!=='home'||true){}}
+function draw(){const h=location.hash.slice(1)||'home';nav();if(h==='login'||h==='register')S.mode=h;app.innerHTML=h==='login'||h==='register'?login():h==='dashboard'?dash():h==='admin'?admin():home();if(h!=='home'||true){}}
 window.addEventListener('hashchange',()=>{draw();window.scrollTo(0,0)});
 draw();
 </script>
