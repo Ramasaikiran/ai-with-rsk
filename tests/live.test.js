@@ -12,7 +12,7 @@ test('live mode: real data only, stored HTML never executes',async()=>{
   await wait(100);ev(d,`go('admin')`);await wait(50);
   assert.match(text(d),/₹149/);assert.match(text(d),/1Active members/);
   assert.equal(doc(d).querySelectorAll('img').length,0);
-  ev(d,`S.tab='Problems';go('dashboard')`);await wait(50);
+  ev(d,`S.paid=true;S.tab='Problems';go('dashboard')`);await wait(50);
   assert.match(text(d),/▲ 2/);assert.doesNotMatch(text(d),/Anjali/);assert.equal(doc(d).querySelectorAll('img').length,0);
 });
 test('profile saves with an empty problem board',async()=>{

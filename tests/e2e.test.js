@@ -41,8 +41,8 @@ test('logged-out Join goes to login, then resumes to checkout; full pay flow',as
 test('gating: unpaid member sees only the paywall',async()=>{
   const d=loadPage({stored:'A'});
   ev(d,`signin('Guest');S.admin=false;draw()`);await wait(20);
-  assert.match(text(d),/Join to open your dashboard/);assert.ok(btn(d,'Pay ₹149'));
-  assert.ok(!btn(d,'Dashboard')&&!btn(d,'Admin')&&!btn(d,'Circle'));
+  assert.match(text(d),/unlock your dashboard/);assert.ok(btn(d,'Unlock for ₹149'));
+  assert.ok(!btn(d,'Admin'));assert.ok([...doc(d).querySelectorAll('.tab')].every(b=>b.disabled));
   assert.doesNotMatch(text(d),/Next session|Problem board\b.*Post|meet\.google/);
 });
 test('paid: link opens only inside 24h, join logs attendance',async()=>{
