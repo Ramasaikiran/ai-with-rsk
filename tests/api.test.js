@@ -18,7 +18,7 @@ if(this.op==='update'){rows.forEach(r=>Object.assign(r,this.v));return{error:nul
 if(this.m==='single')return rows[0]?{data:{...rows[0]},error:null}:{data:null,error:{message:'none'}};
 if(this.m==='maybe')return{data:rows[0]?{...rows[0]}:null,error:null};
 return{data:rows,error:null}}}
-export const createClient=()=>({from:t=>new Q(t),auth:{getUser:async tok=>{const u=db().users[tok];return u?{data:{user:u},error:null}:{data:{user:null},error:{message:'bad'}}}}});`;
+export const createClient=()=>({rpc:async(n,a)=>{if(db().rpcFail)return{error:{}};const T=db().tables;if(!T.payments.some(p=>p.payment_id===a.pid)){T.payments.push({payment_id:a.pid,user_id:a.uid,amount:a.amt});const p=T.profiles.find(p=>p.id===a.uid),b=Math.max(Date.now(),+new Date(p.access_until||0));p.access_until=new Date(b+30*864e5).toISOString()}return{error:null}},from:t=>new Q(t),auth:{getUser:async tok=>{const u=db().users[tok];return u?{data:{user:u},error:null}:{data:{user:null},error:{message:'bad'}}}}});`;
 const FAKE_DODO=`import crypto from 'node:crypto';
 export default class DodoPayments{constructor(o){this.o=o;
 this.checkoutSessions={create:async x=>{globalThis.__dodo.calls.push(x);if(globalThis.__dodo.fail)throw new Error('boom');return{checkout_url:'https://checkout.dodo.test/s_1'}}};
@@ -93,4 +93,8 @@ test('webhook: unknown user, other events and failed payments change nothing',as
   assert.equal(globalThis.__db.tables.payments.length,0);
   const other=JSON.stringify({type:'payment.failed',data:{payment_id:'p9',metadata:{user_id:'u1'}}});
   r=await send(other);assert.equal(r.code,200);assert.equal(days(),null);assert.equal(globalThis.__db.tables.payments.length,0);
+});
+test('webhook: a database failure returns 500, and the retry grants access',async()=>{
+  globalThis.__db.rpcFail=true;let r=await send(pay('p1'));assert.equal(r.code,500);assert.equal(days(),null);
+  globalThis.__db.rpcFail=false;r=await send(pay('p1'));assert.equal(r.code,200);assert.ok(Math.abs(days()-30)<.01);
 });

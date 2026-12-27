@@ -114,6 +114,9 @@ const S={user:null,paid:false,admin:false,mode:'login',prefs:{},teams:null,publi
 problems:[{t:"Small manufacturers wait months for working-capital loans",by:"Anjali, student",v:14,m:0},{t:"Rural patients can’t reach specialist doctors",by:"Ravi, QA engineer",v:9,m:0},{t:"Freelancers in India chase late client payments",by:"Sneha, analyst",v:7,m:0}],
 sessions:[mk(.17,'Prompting and planning an app with AI','s7'),mk(44,'Build the UI and backend','s8'),mk(92,'Live build: ship it and fix what breaks','s9')]};
 const $=s=>document.querySelector(s),app=$('#app');
+const DEMO=/^(localhost|127\.0\.0\.1|)$|\.test$/.test(location.hostname),COMMUNITY_URL='';
+S.payments=[];
+function down(){toast('Could not connect. Refresh and try again.')}
 function go(r){location.hash=r}
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function scrollTo2(id){if(location.hash.slice(1)&&location.hash.slice(1)!=='home'){go('home')}setTimeout(()=>{const e=document.getElementById(id);e&&e.scrollIntoView()},60)}
@@ -172,15 +175,21 @@ ${r?`<label for="nm">Full name</label><input id="nm" autocomplete="name">`:''}
 <label for="em">Email</label><input id="em" type="email" autocomplete="email">
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="${r?'new-password':'current-password'}">
 <p id="err" role="alert" style="color:#C62828;margin:0 0 12px"></p>
+${r?'':'<p style="margin:-6px 0 12px"><button class="lnk" style="text-decoration:underline;padding:0" onclick="forgot()">Forgot password?</button></p>'}
 <button class="btn" style="width:100%" onclick="submitAuth()">${r?'Create account':'Log in'}</button>
 <p class="mut" style="margin:14px 0 0">${r?'Have an account?':'New here?'} <button class="lnk" style="text-decoration:underline" onclick="S.mode='${r?'login':'register'}';draw()">${r?'Log in':'Create account'}</button></p></div></div>`}
+function forgot(){const e=$('#em').value.trim(),er=$('#err');
+if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter your email, then tap Forgot password.';return}
+if(!window.SL){down();return}
+SL.forgot(e).then(()=>{er.textContent='Check your email for a reset link.'},m=>{er.textContent=m.message||m})}
 function submitAuth(){const e=$('#em').value.trim(),p=$('#pw').value,n=$('#nm')?$('#nm').value.trim():'',er=$('#err');
 if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
 if(p.length<8){er.textContent='Use at least 8 characters for your password.';return}
 if(S.mode==='register'&&!n){er.textContent='Enter your name.';return}
 if(window.SL){SL.email(S.mode,e,p,n).then(u=>signin(u.name,u.admin),m=>{er.textContent=m.message||m});return}
+if(!DEMO){down();return}
 signin(n||e.split('@')[0])}
-function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:true;toast('Welcome, '+S.user);track('login');go('dashboard');if(S.intent){S.intent=0;setTimeout(()=>pay('resume'),400)}}
+function signin(n,admin){S.user=esc(n);S.admin=window.SL?!!admin:DEMO;toast('Welcome, '+S.user);track('login');go('dashboard');if(S.intent&&!window.SL){S.intent=0;setTimeout(()=>pay('resume'),400)}}
 function logout(){window.SL&&SL.out();S.user=null;S.paid=false;S.admin=false;go('home')}
 const SLOTS=['Weekday evenings','Weekend mornings'],ROLES=['Frontend','Backend','AI and automation','Product'],LEVELS=['Beginner','Intermediate','Advanced'],MINATT=50,W={role:40,problem:25,slots:15,level:10,commit:10},PN={role:'Skill mix',problem:'Same problem',slots:'Time overlap',level:'Level mix',commit:'Attendance'},WE='Weekday evenings',WM='Weekend mornings';
 const mem=(n,role,level,pi,slots,c,active=true)=>({n,role,level,problem:S.problems[pi].t,slots,c,a:Math.round(c/6*100),active}),key=m=>m.id||m.n;
@@ -210,33 +219,41 @@ function showTeams(){return `<div style="margin-top:16px">${S.teams.map((t,i)=>`
 function publishTeams(){S.published=S.teams;window.SL&&SL.publish(S.teams);toast('Teams published to member dashboards')}
 function teamTab(){const p=S.prefs,mine=S.published&&S.published.find(t=>t.m.some(m=>m.me));
 return `<div class="g2"><div class="card"><h3>Your matching profile</h3><p class="mut">The system builds your team from this.</p><label for="pr">Main skill</label><select id="pr">${ROLES.map(r=>`<option ${p.role===r?'selected':''}>${r}</option>`).join('')}</select><label for="pl">Level</label><select id="pl">${LEVELS.map(r=>`<option ${p.level===r?'selected':''}>${r}</option>`).join('')}</select><label for="pp">Problem you want to build</label><select id="pp">${S.problems.map((x,i)=>`<option value="${i}" ${p.problem===x.t?'selected':''}>${x.t}</option>`).join('')}</select><label for="ps">When you can meet</label><select id="ps">${SLOTS.map(r=>`<option ${p.slots===r?'selected':''}>${r}</option>`).join('')}</select><button class="btn sm" onclick="saveProf()">Save profile</button></div><div class="card"><h3>Your build circle</h3>${mine?mine.m.map(m=>`<div class="row2"><span>${m.me?'You':m.n}</span><span class="tag">${m.role||''}</span></div>`).join(''):`<p class="mut">The system forms circles in the last two sessions of the month. Finish your profile first.</p>`}</div></div>`}
-function saveProf(){S.prefs={role:$('#pr').value,level:$('#pl').value,problem:S.problems[$('#pp').value].t,slots:$('#ps').value};window.SL&&SL.prefs(S.prefs);toast('Profile saved');draw()}
+function saveProf(){S.prefs={role:$('#pr').value,level:$('#pl').value,problem:S.problems[$('#pp').value]?.t||null,slots:$('#ps').value};window.SL&&SL.prefs(S.prefs);toast('Profile saved');draw()}
 function dash(){if(!S.user){go('login');return ''}
 const tabs=['Overview','Sessions','Problems','Circle','Membership'];
 let b='';
 if(S.tab==='Overview')b=`<div class="g2"><div class="card"><h3>Next session</h3>${S.sessions[0]?`<p class="mut">${S.sessions[0][0]}, ${S.sessions[0][1]}</p><p>${S.sessions[0][2]}</p>${act(S.sessions[0])}<p class="mut" style="margin:10px 0 0">The link opens 24 hours before. Join only from here.</p>`:'<p class="mut">No session scheduled yet.</p>'}</div>
-<div class="card"><h3>Your cohort</h3><p>${S.paid?'January cohort. Status: active':'Not subscribed yet'}</p><p class="mut">Community chat link appears here after you join.</p>${S.paid?`<button class="btn sm ghost" style="color:var(--ink)" onclick="toast('Opens your community group')">Open community</button>`:''}</div>
-<div class="card"><h3>Your attendance</h3><div class="stat">${att().p}%</div><p class="mut" style="margin:0">${att().A} attended of ${att().C} sessions held</p></div><div class="card"><h3>Rate your last session</h3><div>${[1,2,3,4,5].map(i=>`<button class="star ${i<=S.rate?'on':''}" aria-label="${i} stars" onclick="S.rate=${i};toast('Feedback saved');draw()">★</button>`).join('')}</div></div></div>`;
+<div class="card"><h3>Your cohort</h3><p>${S.paid?new Date().toLocaleDateString('en-IN',{month:'long'})+' cohort. Status: active':'Not subscribed yet'}</p>${S.paid&&COMMUNITY_URL?`<a class="btn sm" href="${COMMUNITY_URL}" target="_blank" rel="noopener">Open community</a>`:'<p class="mut">The community link appears here for members.</p>'}</div>
+<div class="card"><h3>Your attendance</h3><div class="stat">${att().p}%</div><p class="mut" style="margin:0">${att().A} attended of ${att().C} sessions held</p></div><div class="card"><h3>Rate your last session</h3><div>${[1,2,3,4,5].map(i=>`<button class="star ${i<=S.rate?'on':''}" aria-label="${i} stars" onclick="rate(${i})">★</button>`).join('')}</div></div></div>`;
 if(S.tab==='Sessions')b=`<div class="card"><h3>This week</h3>${S.sessions.map(s=>`<div class="row2"><div><b>${s[0]}, ${s[1]}</b><div class="mut">${s[2]}</div></div>${act(s)}</div>`).join('')}</div>`;
 if(S.tab==='Membership')b=`<div class="card"><h3>Your membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p>${S.paid?'Active until '+S.until:'Not active'}. No autopay.</p><div class="row2"><span>Sessions each month</span><b>8 (2 a week)</b></div><div class="row2"><span>Attended this month</span><b>${S.used??S.attended.length}</b></div><button class="btn" style="width:100%;margin-top:14px" onclick="pay('membership')">${S.paid?'Renew':'Join'} for ₹149</button></div>`;
-if(S.tab==='Problems')b=`<div class="card"><h3>Problem board</h3>${S.problems.map((p,i)=>`<div class="row2"><div><b>${p.t}</b><div class="mut">${p.by}</div></div><button class="btn sm ${p.m?'':'ghost'}" style="${p.m?'':'color:var(--ink)'}" aria-pressed="${!!p.m}" onclick="vote(${i})">▲ ${p.v+p.m}</button></div>`).join('')}
-<label for="np" style="display:block;margin-top:16px">Post a problem</label><input id="np" placeholder="Who has this problem, and what goes wrong?"><button class="btn sm" onclick="addP()">Post problem</button></div>`;
+if(S.tab==='Problems')b=`<div class="card"><h3>Problem board</h3>${S.problems.map((p,i)=>`<div class="row2"><div><b>${p.t}</b><div class="mut">${p.by}</div></div><button class="btn sm ${p.m?'':'ghost'}" style="${p.m?'':'color:var(--ink)'}" aria-pressed="${!!p.m}" onclick="vote(${i})">▲ ${p.v+p.m}</button></div>`).join('')||'<p class="mut">No problems yet. Post the first one.</p>'}
+<label for="np" style="display:block;margin-top:16px">Post a problem</label><input id="np" placeholder="Who has this problem, and what goes wrong?"><button class="btn sm" onclick="addP()">Post problem</button>${S.paid?'':'<p class="mut">Posting needs an active membership.</p>'}</div>`;
 if(S.tab==='Circle'&&S.paid){b=teamTab()}else if(S.tab==='Circle')b=S.paid?`<div class="g2"><div class="card"><h3>Your build circle</h3><p class="mut">Matched at the start of the sprint.</p><div class="trio" style="margin:12px 0"><span class="chip">You</span><span class="chip">Member 2</span><span class="chip">Member 3</span></div><p>Problem: not chosen yet. Pick one from the board.</p></div><div class="card"><h3>Sprint tasks</h3><div class="row2"><span>Pick a problem</span><span class="tag">To do</span></div><div class="row2"><span>Share repo link</span><span class="tag">To do</span></div><div class="row2"><span>Demo day slides</span><span class="tag">To do</span></div></div></div>`:`<div class="lock"><h3>Circles form for builders</h3><button class="btn" style="margin-top:10px" onclick="pay()">Join for ₹149</button></div>`;
 return `<div class="pg wrap"><h2>Hi, ${S.user}</h2><div class="dash"><div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab" role="tab" aria-selected="${t===S.tab}" onclick="S.tab='${t}';draw()">${t}</button>`).join('')}</div><div>${b}</div></div>${S.paid?`<p class="mut" style="margin-top:24px">Access until ${S.until}. No autopay. <button class="lnk" style="text-decoration:underline" onclick="pay()">Renew for ₹149</button></p>`:''}</div>`}
-function vote(i){const p=S.problems[i];p.m=p.m?0:1;draw()}
-function addP(){const v=$('#np').value.trim();if(!v){toast('Write the problem first');return}S.problems.unshift({t:esc(v),by:S.user,v:0,m:0});toast('Problem posted');draw()}
+function vote(i){const p=S.problems[i];p.m=p.m?0:1;draw();window.SL&&SL.vote(p.id,p.m)}
+function rate(i){if(window.SL){SL.rate(i);return}S.rate=i;toast('Feedback saved');draw()}
+function addP(){const v=$('#np').value.trim();if(!v){toast('Write the problem first');return}
+if(window.SL){SL.post(v);return}S.problems.unshift({t:esc(v),by:S.user,v:0,m:0});toast('Problem posted');draw()}
+function addSession(){const t=$('#st').value.trim(),w=$('#sw').value,mins=+$('#sm').value,u=$('#su').value.trim();
+if(!t||!w||!(mins>0)||!/^https:\/\//.test(u)){toast('Fill title, time, length and an https link');return}
+if(window.SL){SL.addSession(t,new Date(w).toISOString(),mins,u);return}
+S.sessions.push([new Date(w).toLocaleDateString('en-IN'),new Date(w).toLocaleTimeString('en-IN'),esc(t),new Date(w).getTime(),'n'+S.sessions.length]);toast('Session added');draw()}
 function admin(){if(!S.user||!S.admin){go(S.user?'dashboard':'login');return ''}
-const m=[['Anjali','Active','Paid'],['Ravi','Active','Paid'],['Sneha','Active','Paid'],['Karthik','Payment failed','Retry']];
-return `<div class="pg wrap"><h2>Admin panel</h2><div class="g2"><div class="card"><div class="stat">3</div>Active members</div><div class="card"><div class="stat">₹447</div>Revenue this month</div><div class="card"><div class="stat">1</div>Failed payment</div></div>
-<div class="card" style="margin-top:18px"><h3>Sessions</h3>${S.sessions.map(s=>`<div class="row2"><span>${s[0]} ${s[1]}: ${s[2]}</span><button class="btn sm ghost" style="color:var(--ink)" onclick="toast('Edit form opens here')">Edit</button></div>`).join('')}<button class="btn sm" style="margin-top:12px" onclick="toast('Session added')">Add session</button></div>
-<div class="card scroll" style="margin-top:18px"><h3>Members and payments</h3><table><tr><th>Name</th><th>Status</th><th>Payment</th></tr>${m.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
-<div class="card scroll" style="margin-top:18px"><h3>Attendance</h3><p class="mut">${S.conducted} sessions held. Logged when a member joins from their dashboard.</p><table><tr><th>Member</th><th>Attended</th><th>Rate</th><th></th></tr>${S.members.map(m=>`<tr><td>${m.n}</td><td>${m.c} of ${S.conducted}</td><td>${m.a}%</td><td>${m.a<MINATT?'<span class="tag">At risk</span>':''}</td></tr>`).join('')}</table></div>
+const active=S.members.filter(m=>m.active).length,month=new Date().toISOString().slice(0,7),rev=S.payments.filter(p=>p.created_at.startsWith(month)).reduce((s,p)=>s+p.amount,0)/100;
+return `<div class="pg wrap"><h2>Admin panel</h2><div class="g2"><div class="card"><div class="stat">${active}</div>Active members</div><div class="card"><div class="stat">₹${rev}</div>Revenue this month</div><div class="card"><div class="stat">${S.members.length-active}</div>Not active</div></div>
+<div class="card" style="margin-top:18px"><h3>Sessions</h3>${S.sessions.map(s=>`<div class="row2"><span>${s[0]} ${s[1]}: ${s[2]}</span></div>`).join('')||'<p class="mut">No upcoming sessions.</p>'}
+<label for="st">Title</label><input id="st"><label for="sw">Starts</label><input id="sw" type="datetime-local"><label for="sm">Minutes</label><input id="sm" type="number" value="90" min="15"><label for="su">Meet link</label><input id="su" type="url" placeholder="https://meet.google.com/…"><button class="btn sm" onclick="addSession()">Add session</button></div>
+<div class="card scroll" style="margin-top:18px"><h3>Recent payments</h3>${S.payments.length?`<table><tr><th>Member</th><th>Amount</th><th>Date</th></tr>${S.payments.slice(0,20).map(p=>`<tr><td>${p.name}</td><td>₹${p.amount/100}</td><td>${fmtD(p.created_at)}</td></tr>`).join('')}</table>`:'<p class="mut">No payments yet. Refunds are done in Dodo Payments.</p>'}</div>
+<div class="card scroll" style="margin-top:18px"><h3>Attendance</h3><p class="mut">${S.conducted} sessions held. Logged when a member joins from their dashboard.</p><table><tr><th>Member</th><th>Attended</th><th>Rate</th><th></th></tr>${S.members.map(m=>`<tr><td>${m.n}</td><td>${m.c} of ${m.held??S.conducted}</td><td>${m.a}%</td><td>${m.a<MINATT?'<span class="tag">At risk</span>':''}</td></tr>`).join('')}</table></div>
 <div class="card scroll" style="margin-top:18px"><h3>Recent payments</h3><p class="mut">Sample rows. Live rows come from Dodo Payments webhooks.</p><table><tr><th>Member</th><th>Amount</th><th>Status</th><th></th></tr><tr><td>Anjali</td><td>₹149</td><td>Paid</td><td><button class="btn sm ghost" style="color:var(--ink)" onclick="toast('Refund started')">Refund</button></td></tr><tr><td>Karthik</td><td>₹149</td><td>Failed</td><td><button class="btn sm ghost" style="color:var(--ink)" onclick="toast('Reminder sent')">Send reminder</button></td></tr></table></div>
 
 <div class="card" style="margin-top:18px"><h3>Form teams</h3><p class="mut">Match three members with different skills for this month’s sprint.</p>${teamUI()}</div></div>`}
 function track(n){try{(window.dataLayer=window.dataLayer||[]).push({event:n,variant:S.ab});window.plausible&&plausible(n,{props:{variant:S.ab}})}catch(e){}}
-function pay(src){track('cta_'+(src||'other'));if(!S.user){S.intent=1;go('login');toast('Log in to continue to payment');return}
+function pay(src){track('cta_'+(src||'other'));if(!S.user){S.intent=1;S.mode='register';try{localStorage.setItem('sl_intent',Date.now())}catch(e){}go('login');draw();toast('Create an account to continue');return}
 if(window.SL){SL.pay();return}
+if(!DEMO){down();return}
 $('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="card"><h3>ShipLab membership</h3><div class="amt" style="margin:12px 0">₹149<small> /30 days</small></div><p class="mut">One payment for 30 days. No autopay. Demo checkout: connect Dodo Payments keys to take real payments.</p><button class="btn" style="width:100%" onclick="paid()">Pay ₹149</button><button class="btn ghost" style="width:100%;margin-top:8px;color:var(--ink)" onclick="$('#modal').innerHTML=''">Close</button></div></div>`}
 const fmtD=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function paid(){track('paid');S.paid=true;S.until=fmtD(Date.now()+30*864e5);$('#modal').innerHTML='';toast('Payment received. Welcome in.');go('dashboard');draw()}
